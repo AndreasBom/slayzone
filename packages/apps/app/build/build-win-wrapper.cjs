@@ -50,9 +50,18 @@ try {
     movedSymlinks = true
   }
 
-  const result = spawnSync(electronBuilderBin, ['--win', ...process.argv.slice(2)], {
+  // 3. node-pty 1.x ships prebuilt .node binaries for win32-x64/arm64. Some
+  //    company-managed Windows installs (AppLocker / SRP) block .bat execution
+  //    from node_modules\..., which breaks the winpty submodule's gyp call
+  //    chain even though no rebuild is actually needed. Skip @electron/rebuild
+  //    entirely on Windows — prebuilts are picked up at runtime.
+  const args = ['--win', '--config.npmRebuild=false', ...process.argv.slice(2)]
+  const result = spawnSync(electronBuilderBin, args, {
     stdio: 'inherit',
-    env: { ...process.env, CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+    env: { ...process.env, CSC_IDENTITY_AUTO_DISCOVERY: 'false' },
+    // Node 24+ blocks spawning .CMD/.BAT files without shell:true
+    // (CVE-2024-27980 mitigation). Required on Windows.
+    shell: process.platform === 'win32'
   })
   exitCode = result.status ?? 1
 } finally {
