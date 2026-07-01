@@ -92,6 +92,7 @@ import {
   AlertDialogTitle
 } from '@slayzone/ui'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@slayzone/ui'
+import { ArchiveConfirmDialog, type ArchiveAction, type WorktreeStatusPreview } from './ArchiveConfirmDialog'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@slayzone/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@slayzone/ui'
 import { TaskMetadataSidebar, ExternalSyncCard } from './TaskMetadataSidebar'
@@ -446,6 +447,8 @@ export const TaskDetailPage = React.memo(function TaskDetailPage({
   // Delete/archive dialog state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [archiveDialogOpen, setArchiveDialogOpen] = useState(false)
+  const [wtPreview, setWtPreview] = useState<WorktreeStatusPreview | null>(null)
+  const [wtPromptOpen, setWtPromptOpen] = useState(false)
 
   // Templates for temporary tasks
   const { templates } = useTaskTemplates(task)
@@ -1572,6 +1575,17 @@ export const TaskDetailPage = React.memo(function TaskDetailPage({
 
   const handleArchive = async (): Promise<void> => {
     if (!task) return
+    const preview = await trpcClient.task.worktreePreview.query({ taskId: task.id })
+    if (preview.dirty) {
+      setWtPreview(preview)
+      setWtPromptOpen(true)
+      return
+    }
+    await doArchive()
+  }
+
+  const doArchive = async (): Promise<void> => {
+    if (!task) return
     if (onArchiveTask) {
       await onArchiveTask(task.id)
     } else {
@@ -1579,6 +1593,14 @@ export const TaskDetailPage = React.memo(function TaskDetailPage({
     }
     handleTaskUpdate({ ...task, archived_at: new Date().toISOString() })
     setArchiveDialogOpen(false)
+  }
+
+  const handleWtConfirm = async (action: ArchiveAction): Promise<void> => {
+    if (!task) return
+    const res = await trpcClient.task.applyWorktreeAction.mutate({ taskId: task.id, action })
+    setWtPromptOpen(false)
+    if (!res.ok) return // surface error via existing toast if desired; do not archive on failure
+    await doArchive()
   }
 
   const handleDeleteConfirm = (): void => {
@@ -3344,6 +3366,14 @@ export const TaskDetailPage = React.memo(function TaskDetailPage({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ArchiveConfirmDialog
+        open={wtPromptOpen}
+        taskTitle={task?.title ?? ''}
+        preview={wtPreview}
+        onConfirm={handleWtConfirm}
+        onCancel={() => setWtPromptOpen(false)}
+      />
 
       <Dialog open={doctorDialogOpen} onOpenChange={setDoctorDialogOpen}>
         <DialogContent className="max-w-md">
