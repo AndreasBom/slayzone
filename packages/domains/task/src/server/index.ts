@@ -58,6 +58,10 @@ export {
 export type { CreateImportedTaskInput } from './ops'
 export { configureTaskRuntimeAdapters, updateTask } from './ops/shared'
 export { purgeStaleAndOrphanedTasks } from './ops/startup-purge'
+export {
+  getWorktreeStatusPreview,
+  type WorktreeStatusPreview
+} from './ops/worktree-preview'
 export type {
   OpDeps,
   TaskRuntimeAdapters,
