@@ -1132,3 +1132,13 @@ test('task router: missing id throws TRPCError NOT_FOUND (not silent null)', asy
   expect(await errCode(() => caller.restore({ id: 'nope' }))).toBe('NOT_FOUND')
   expect(await errCode(() => caller.unarchive({ id: 'nope' }))).toBe('NOT_FOUND')
 })
+
+// ===========================================================================
+// worktreePreview / applyWorktreeAction — remote-access worktree dirty-check
+// and pre-archive action flow (Task 3, consumes @slayzone/task/server ops).
+// ===========================================================================
+test('worktreePreview: task without worktree → not dirty', async () => {
+  const created = await createTask('no-wt')
+  const res = await caller.worktreePreview({ taskId: created.id })
+  expect(res.dirty).toBe(false)
+})

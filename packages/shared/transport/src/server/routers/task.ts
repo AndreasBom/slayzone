@@ -1,7 +1,14 @@
 import { z } from 'zod'
 import { observable } from '@trpc/server/observable'
 import { TRPCError } from '@trpc/server'
-import { taskEvents, recordPendingSpawn, type TaskEventMap } from '@slayzone/task/server'
+import {
+  taskEvents,
+  recordPendingSpawn,
+  getWorktreeStatusPreview,
+  applyWorktreeAction,
+  type TaskEventMap,
+  type WorktreeAction
+} from '@slayzone/task/server'
 import type { CreateTaskInput, UpdateTaskInput } from '@slayzone/task/shared'
 import { router, publicProcedure } from '../trpc'
 import { getTaskOps, getTaskOnMutation } from '../app-deps'
@@ -14,6 +21,15 @@ import { getTaskOps, getTaskOnMutation } from '../app-deps'
 // shapes through unchecked — the still-live IPC path validates by TypeScript only.
 const createInput = z.unknown() as unknown as z.ZodType<CreateTaskInput>
 const updateInput = z.unknown() as unknown as z.ZodType<UpdateTaskInput>
+
+// Pre-archive worktree dirty-check + action flow (remote-access). Mirrors the
+// discriminated union in @slayzone/task/server's WorktreeAction exactly.
+const worktreeActionSchema: z.ZodType<WorktreeAction> = z.union([
+  z.object({ kind: z.literal('stash') }),
+  z.object({ kind: z.literal('commit'), message: z.string() }),
+  z.object({ kind: z.literal('discard') }),
+  z.object({ kind: z.literal('skip') })
+])
 
 const ops = (): ReturnType<typeof getTaskOps> => getTaskOps()
 
@@ -35,6 +51,26 @@ export const taskRouter = router({
   get: publicProcedure
     .input(z.object({ id: z.string() }))
     .query(({ ctx, input }) => ops().getTaskOp(ctx.db, input.id)),
+
+  // Dirty-check + pre-archive action flow for a task's worktree. Runs locally
+  // on the host via @slayzone/task/server's execAsync-backed git ops.
+  worktreePreview: publicProcedure
+    .input(z.object({ taskId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const task = await ops().getTaskOp(ctx.db, input.taskId)
+      if (!task?.worktree_path) {
+        return { dirty: false, statusLines: [], diffStat: '' }
+      }
+      return getWorktreeStatusPreview(task.worktree_path)
+    }),
+
+  applyWorktreeAction: publicProcedure
+    .input(z.object({ taskId: z.string(), action: worktreeActionSchema }))
+    .mutation(async ({ ctx, input }) => {
+      const task = await ops().getTaskOp(ctx.db, input.taskId)
+      if (!task?.worktree_path) return { ok: false, error: 'no worktree' }
+      return applyWorktreeAction(task.worktree_path, input.action)
+    }),
 
   // Test-only: seed the `pending-spawn` provenance row slay normally writes when
   // it launches an agent (pty-manager.recordPendingSpawn). Specs that fire an
