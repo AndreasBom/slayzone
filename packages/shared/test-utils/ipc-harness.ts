@@ -13,6 +13,7 @@ import type { SlayzoneDb, BatchOp, RunResult, TxnName, TxnParams, TxnResult } fr
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as os from 'node:os'
+import { pathToFileURL } from 'node:url'
 
 type Handler = (event: unknown, ...args: unknown[]) => unknown
 
@@ -57,7 +58,9 @@ async function loadTxnRegistry(): Promise<
     import.meta.dirname,
     '../../apps/app/src/main/db/txn-registry.ts'
   )
-  const mod = await import(registryPath)
+  // Dynamic import needs a file:// URL on Windows/Node 24 — a bare `C:\...` path
+  // string is rejected by the default ESM loader (ERR_UNSUPPORTED_ESM_URL_SCHEME).
+  const mod = await import(pathToFileURL(registryPath).href)
   _txnRegistry = mod.txnRegistry
   return _txnRegistry!
 }
@@ -139,7 +142,9 @@ export async function createTestHarness(): Promise<TestHarness> {
     import.meta.dirname,
     '../transport/src/db-bootstrap/migrations.ts'
   )
-  const mod = await import(migrationsPath)
+  // Dynamic import needs a file:// URL on Windows/Node 24 — a bare `C:\...` path
+  // string is rejected by the default ESM loader (ERR_UNSUPPORTED_ESM_URL_SCHEME).
+  const mod = await import(pathToFileURL(migrationsPath).href)
   mod.runMigrations(db)
 
   const handlers = new Map<string, Handler>()
