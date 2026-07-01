@@ -60,7 +60,10 @@ export { configureTaskRuntimeAdapters, updateTask } from './ops/shared'
 export { purgeStaleAndOrphanedTasks } from './ops/startup-purge'
 export {
   getWorktreeStatusPreview,
-  type WorktreeStatusPreview
+  applyWorktreeAction,
+  type WorktreeStatusPreview,
+  type WorktreeAction,
+  type ApplyWorktreeActionResult
 } from './ops/worktree-preview'
 export type {
   OpDeps,

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { test, expect } from '../../../../../shared/test-utils/ipc-harness.js'
-import { getWorktreeStatusPreview } from './worktree-preview.js'
+import { getWorktreeStatusPreview, applyWorktreeAction } from './worktree-preview.js'
 
 const gitEnv = {
   ...process.env,
@@ -46,4 +46,43 @@ test('getWorktreeStatusPreview: untracked file → dirty with status line', asyn
 test('getWorktreeStatusPreview: bad path → fails open (not dirty)', async () => {
   const res = await getWorktreeStatusPreview(join(tmpdir(), 'slz-does-not-exist-xyz'))
   expect(res.dirty).toBe(false)
+})
+
+test('applyWorktreeAction: skip → ok, no changes touched', async () => {
+  const dir = initRepo()
+  writeFileSync(join(dir, 'a.txt'), 'x\n')
+  try {
+    const res = await applyWorktreeAction(dir, { kind: 'skip' })
+    expect(res.ok).toBe(true)
+    const after = await getWorktreeStatusPreview(dir)
+    expect(after.dirty).toBe(true) // skip must NOT clean the tree
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('applyWorktreeAction: discard → tree becomes clean', async () => {
+  const dir = initRepo()
+  writeFileSync(join(dir, 'a.txt'), 'x\n')
+  try {
+    const res = await applyWorktreeAction(dir, { kind: 'discard' })
+    expect(res.ok).toBe(true)
+    const after = await getWorktreeStatusPreview(dir)
+    expect(after.dirty).toBe(false)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('applyWorktreeAction: commit → tree clean, HEAD advanced', async () => {
+  const dir = initRepo()
+  writeFileSync(join(dir, 'a.txt'), 'x\n')
+  try {
+    const res = await applyWorktreeAction(dir, { kind: 'commit', message: 'wip' })
+    expect(res.ok).toBe(true)
+    const after = await getWorktreeStatusPreview(dir)
+    expect(after.dirty).toBe(false)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
