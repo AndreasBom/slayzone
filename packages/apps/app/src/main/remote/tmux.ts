@@ -3,6 +3,17 @@ export function tmuxSessionNameFor(projectId: string): string {
   return `slayzone-${projectId.replace(/[^A-Za-z0-9_-]/g, '-')}`
 }
 
+/**
+ * Escape a string so it survives verbatim inside an outer single-quoted POSIX
+ * shell word: close the quote, emit an escaped quote, reopen. Prevents a `'`
+ * in an interpolated value (e.g. remoteRepoDir/startCmd) from breaking out of
+ * the single-quoted remote command — a correctness break and, once user input
+ * reaches here, a command-injection vector.
+ */
+function escapeSingleQuoted(value: string): string {
+  return value.replace(/'/g, `'\\''`)
+}
+
 export function buildStartSidecarCommand(opts: {
   session: string
   remoteRepoDir: string
@@ -11,7 +22,7 @@ export function buildStartSidecarCommand(opts: {
   startCmd: string
 }): string {
   const inner = `cd ${opts.remoteRepoDir} && SLAYZONE_HOST=${opts.host} SLAYZONE_PORT=${opts.port} SLAYZONE_SUPERVISED=1 ${opts.startCmd}`
-  return `tmux new-session -d -s ${opts.session} '${inner}'`
+  return `tmux new-session -d -s ${opts.session} '${escapeSingleQuoted(inner)}'`
 }
 
 export function buildHasSessionCommand(session: string): string {
