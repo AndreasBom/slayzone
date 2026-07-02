@@ -43,6 +43,7 @@ import {
 } from './browser-view-manager'
 import { attachRendererCsp } from './renderer-csp'
 import { probeRemoteHealth, readBootConfig, writeBootSettings } from './boot-config'
+import { connectRemoteProject, type ConnectRemoteProjectOpts } from './remote/connect-remote-project'
 import {
   BLOCKED_EXTERNAL_PROTOCOLS,
   isBlockedExternalProtocolUrl,
@@ -2766,6 +2767,15 @@ div{text-align:center}h1{font-size:14px;font-weight:500;color:#aaa}p{font-size:1
     // RemoteConfigScreen needs it before any tRPC client exists.
     ipcMain.handle('app:probe-server-health', (_event, rawUrl: string) =>
       probeRemoteHealth(typeof rawUrl === 'string' ? rawUrl : '')
+    )
+    // Provisions + connects to a remote project's sidecar (open ssh tunnel,
+    // start/attach tmux session, health-probe) and returns the local ws url
+    // the renderer should connect to. This handler ONLY provisions — it does
+    // NOT persist boot-config or relaunch itself; the renderer caller does
+    // that via the existing `app:set-boot-settings` + `app:relaunch` IPCs
+    // above so this stays a pure "make it reachable" step.
+    ipcMain.handle('remote:connectProject', (_event, opts: ConnectRemoteProjectOpts) =>
+      connectRemoteProject(opts)
     )
     if (isPlaywright) {
       ipcMain.handle('app:get-sidecar-status', () => getSidecarStatusSnapshot())

@@ -45,6 +45,8 @@ const api: ElectronAPI = {
         normalizedUrl?: string
         error?: string
       }>,
+    connectRemoteProject: (opts) =>
+      ipcRenderer.invoke('remote:connectProject', opts) as Promise<{ localUrl: string }>,
     isPlaywright,
     dataReady: () => ipcRenderer.send('app:data-ready'),
     bootMark:

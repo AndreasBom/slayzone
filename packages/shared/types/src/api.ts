@@ -411,6 +411,13 @@ export interface ElectronAPI {
       normalizedUrl?: string
       error?: string
     }>
+    connectRemoteProject: (opts: {
+      projectId: string
+      target: string
+      remoteRepoDir: string
+      remotePort: number
+      startCmd: string
+    }) => Promise<{ localUrl: string }>
     isPlaywright: boolean
     dataReady: () => void
     bootMark: (label: string) => void
