@@ -11,7 +11,7 @@
  * affect the resize behavior being tested — only the visual styling.
  */
 import { test, expect, seed, resetApp, clickProject } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import {
   getMainSessionId,
   waitForPtySession,
@@ -181,12 +181,12 @@ test.describe
       await mainWindow.screenshot({ path: '/tmp/codex-03-idle-with-history.png' })
 
       // Now resize — hide settings
-      await mainWindow.keyboard.press('Meta+s')
+      await pressMod(mainWindow, 's')
       await mainWindow.waitForTimeout(1000)
       await mainWindow.screenshot({ path: '/tmp/codex-04-after-hide-settings.png' })
 
       // Show settings
-      await mainWindow.keyboard.press('Meta+s')
+      await pressMod(mainWindow, 's')
       await mainWindow.waitForTimeout(1000)
       await mainWindow.screenshot({ path: '/tmp/codex-05-after-show-settings.png' })
 

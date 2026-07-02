@@ -8,7 +8,7 @@
  * - Popup windows share session with parent webview
  */
 import { test, expect, seed, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import {
   ensureBrowserPanelVisible,
   focusForAppShortcut,
@@ -456,7 +456,7 @@ test.describe
 
       // Toggle browser panel OFF → webview destroyed → child cleanup fires
       await focusForAppShortcut(mainWindow)
-      await mainWindow.keyboard.press('Meta+b')
+      await pressMod(mainWindow, 'b')
 
       // Popup should be closed
       await expect
@@ -465,7 +465,7 @@ test.describe
 
       // Re-open browser panel for any tests that follow
       await focusForAppShortcut(mainWindow)
-      await mainWindow.keyboard.press('Meta+b')
+      await pressMod(mainWindow, 'b')
       await expect(urlInput(mainWindow)).toBeVisible({ timeout: 5_000 })
     })
   })

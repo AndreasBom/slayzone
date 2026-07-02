@@ -1,5 +1,5 @@
 import { test, expect, seed, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import {
   getMainSessionId,
   openTaskTerminal,
@@ -100,7 +100,7 @@ test.describe('Dev server URL detection', () => {
   test('dismiss hides toast', async ({ mainWindow }) => {
     // Close browser panel first (opened by previous test) so toast can appear
     await focusForAppShortcut(mainWindow)
-    await mainWindow.keyboard.press('Meta+b')
+    await pressMod(mainWindow, 'b')
     await expect(urlInput(mainWindow)).not.toBeVisible({ timeout: 3_000 })
 
     // Use a new URL (pty-manager dedup means previously-seen URLs won't re-fire)
@@ -221,7 +221,7 @@ test.describe('Dev server detection — auto-open browser', () => {
   test('closing browser does not re-trigger auto-open', async ({ mainWindow }) => {
     // Browser is open from previous test — close it
     await focusForAppShortcut(mainWindow)
-    await mainWindow.keyboard.press('Meta+b')
+    await pressMod(mainWindow, 'b')
     await expect(urlInput(mainWindow)).not.toBeVisible({ timeout: 3_000 })
 
     // Verify browser stays closed (one-time behavior)

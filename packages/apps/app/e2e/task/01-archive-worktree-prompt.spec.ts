@@ -8,7 +8,8 @@ import {
   clickProject,
   resetApp,
   createIsolatedGitRepo,
-  openTaskById
+  openTaskById,
+  pressMod
 } from '../fixtures/electron'
 import { execSync } from 'child_process'
 import { existsSync, writeFileSync } from 'fs'
@@ -112,7 +113,7 @@ test.describe('Archive diff prompt on dirty worktree', () => {
 
     // Create the worktree via the git panel's "Branch to worktree" button (same flow as
     // e2e/git/23-git-worktree.spec.ts).
-    await mainWindow.keyboard.press('Meta+g')
+    await pressMod(mainWindow, 'g')
     await expect(mainWindow.getByTestId('task-git-panel').last()).toBeVisible()
     const branchBtn = mainWindow.getByRole('button', { name: /Branch to worktree/ })
     await expect(branchBtn).toBeVisible({ timeout: 10_000 })

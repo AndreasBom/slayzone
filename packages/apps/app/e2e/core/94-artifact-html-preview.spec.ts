@@ -5,7 +5,8 @@ import {
   goHome,
   clickProject,
   resetApp,
-  TEST_PROJECT_PATH
+  TEST_PROJECT_PATH,
+  pressMod
 } from '../fixtures/electron'
 import type { Page } from '@playwright/test'
 
@@ -23,7 +24,7 @@ async function openArtifactsPanel(page: Page) {
       .catch(() => false)
   )
     return
-  await page.keyboard.press('Meta+Shift+A')
+  await pressMod(page, 'Shift+A')
   await expect(artifactsPanel(page)).toBeVisible({ timeout: 5_000 })
 }
 

@@ -1,5 +1,5 @@
 import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import { pressShortcut, shortcutKey } from '../fixtures/shortcuts'
 
 test.describe
@@ -102,7 +102,7 @@ test.describe
     test('rebind search — new key works, old key does not (home tab)', async ({ mainWindow }) => {
       await rebindShortcut(mainWindow, 'Search', 'Meta+Shift+p')
 
-      await mainWindow.keyboard.press('Meta+Shift+p')
+      await pressMod(mainWindow, 'Shift+p')
       await expect(
         mainWindow.getByPlaceholder('Search files, folders, commands, projects, and tasks...')
       ).toBeVisible({ timeout: 3_000 })
@@ -126,7 +126,7 @@ test.describe
       await openTask(mainWindow, 'Shortcut task')
 
       // New shortcut should work inside task detail page
-      await mainWindow.keyboard.press('Meta+Shift+p')
+      await pressMod(mainWindow, 'Shift+p')
       await expect(
         mainWindow.getByPlaceholder('Search files, folders, commands, projects, and tasks...')
       ).toBeVisible({ timeout: 3_000 })
@@ -166,7 +166,7 @@ test.describe
       await mainWindow.waitForSelector('#root', { timeout: 10_000 })
       await goToHome(mainWindow)
 
-      await mainWindow.keyboard.press('Meta+Shift+p')
+      await pressMod(mainWindow, 'Shift+p')
       await expect(
         mainWindow.getByPlaceholder('Search files, folders, commands, projects, and tasks...')
       ).toBeVisible({ timeout: 3_000 })
@@ -210,7 +210,7 @@ test.describe
       await mainWindow.keyboard.press('Escape')
 
       // The old New Task binding should be swapped onto Search.
-      await mainWindow.keyboard.press('Meta+n')
+      await pressMod(mainWindow, 'n')
       await expect(
         mainWindow.getByPlaceholder('Search files, folders, commands, projects, and tasks...')
       ).toBeVisible({ timeout: 3_000 })
@@ -232,7 +232,7 @@ test.describe
       await expect(mainWindow.getByText('Press keys...')).toBeVisible({ timeout: 2_000 })
 
       // mod+n while recording should NOT open create task
-      await mainWindow.keyboard.press('Meta+n')
+      await pressMod(mainWindow, 'n')
       await mainWindow.waitForTimeout(300)
 
       await mainWindow.keyboard.press('Escape')
@@ -247,7 +247,7 @@ test.describe
       await rebindShortcut(mainWindow, 'Global Settings', 'Meta+Shift+;')
 
       // Old shortcut should no longer trigger settings
-      await mainWindow.keyboard.press('Meta+,')
+      await pressMod(mainWindow, ',')
       await mainWindow.waitForTimeout(500)
       const settingsVisible = await mainWindow
         .getByRole('dialog')
@@ -266,13 +266,13 @@ test.describe
       await openTask(mainWindow, 'Shortcut task')
 
       // New shortcut should toggle editor panel
-      await mainWindow.keyboard.press('Meta+Shift+y')
+      await pressMod(mainWindow, 'Shift+y')
       await mainWindow.waitForTimeout(500)
 
       // Old shortcut should NOT toggle editor
       // (We can't easily assert panel visibility, but we can verify no crash
       // and that the old key doesn't trigger unintended behavior)
-      await mainWindow.keyboard.press('Meta+e')
+      await pressMod(mainWindow, 'e')
       await mainWindow.waitForTimeout(300)
 
       await goToHome(mainWindow)
@@ -289,7 +289,7 @@ test.describe
       // Terminal search uses its own shortcut ID (terminal-search), not the global search
       // This test verifies that the global search rebind doesn't break terminal search
       // and that the new global search key works from within a task tab
-      await mainWindow.keyboard.press('Meta+Shift+p')
+      await pressMod(mainWindow, 'Shift+p')
       await expect(
         mainWindow.getByPlaceholder('Search files, folders, commands, projects, and tasks...')
       ).toBeVisible({ timeout: 3_000 })

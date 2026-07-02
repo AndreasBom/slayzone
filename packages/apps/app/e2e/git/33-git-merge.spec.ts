@@ -6,7 +6,8 @@ import {
   clickProject,
   resetApp,
   createIsolatedGitRepo,
-  openTaskById
+  openTaskById,
+  pressMod
 } from '../fixtures/electron'
 import { execSync } from 'child_process'
 import { writeFileSync, mkdirSync } from 'fs'
@@ -97,7 +98,7 @@ async function ensureGitPanelVisible(page: import('@playwright/test').Page) {
       .locator('#root')
       .click({ position: { x: 16, y: 16 } })
       .catch(() => {})
-    await page.keyboard.press('Meta+g')
+    await pressMod(page, 'g')
   }
   await expect(target).toBeVisible({ timeout: 5_000 })
 }

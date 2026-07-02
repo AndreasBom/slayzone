@@ -1,5 +1,5 @@
 import { test, expect, seed, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import { switchTerminalMode, getMainSessionId, waitForPtySession } from '../fixtures/terminal'
 import {
   ensureBrowserPanelVisible,
@@ -114,7 +114,7 @@ test.describe('DOM picker to terminal', () => {
 
     // Focus terminal to prove task-level shortcut works cross-panel.
     await mainWindow.locator('.xterm-screen:visible').first().click()
-    await mainWindow.keyboard.press('Meta+Shift+L')
+    await pressMod(mainWindow, 'Shift+L')
 
     await expect(overlay).toBeVisible({ timeout: 3_000 })
 

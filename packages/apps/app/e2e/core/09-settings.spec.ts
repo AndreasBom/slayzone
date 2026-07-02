@@ -1,4 +1,4 @@
-import { test, expect, seed, clickSettings, resetApp } from '../fixtures/electron'
+import { test, expect, seed, clickSettings, resetApp, pressMod } from '../fixtures/electron'
 
 test.describe('Settings', () => {
   test.beforeAll(async ({ mainWindow }) => {
@@ -42,7 +42,7 @@ test.describe('Settings', () => {
   })
 
   test('Cmd+, opens settings dialog', async ({ mainWindow }) => {
-    await mainWindow.keyboard.press('Meta+,')
+    await pressMod(mainWindow, ',')
     await expect(settingsDialog(mainWindow)).toBeVisible({ timeout: 5_000 })
     await expect(settingsDialog(mainWindow).getByText('Color theme')).toBeVisible({
       timeout: 5_000

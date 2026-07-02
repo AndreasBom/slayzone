@@ -7,6 +7,7 @@
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 import { pressShortcut } from './shortcuts'
+import { pressMod } from './electron'
 
 // ── IPC bridge ──────────────────────────────────────────────────────
 
@@ -84,7 +85,7 @@ export async function ensureBrowserPanelVisible(page: Page): Promise<void> {
       return
     await focusForAppShortcut(page)
     await page.waitForTimeout(150)
-    await page.keyboard.press('Meta+b')
+    await pressMod(page, 'b')
     await page.waitForTimeout(300)
   }
   await expect(urlInput(page)).toBeVisible({ timeout: 5000 })
@@ -99,7 +100,7 @@ export async function ensureBrowserPanelHidden(page: Page): Promise<void> {
   ) {
     await focusForAppShortcut(page)
     await page.waitForTimeout(150)
-    await page.keyboard.press('Meta+b')
+    await pressMod(page, 'b')
     await expect(urlInput(page)).not.toBeVisible({ timeout: 5000 })
   }
 }

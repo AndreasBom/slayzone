@@ -37,7 +37,7 @@ test.describe('Web panels', () => {
       await goHome(page)
       await clickProject(page, projectAbbrev)
       for (let attempt = 0; attempt < 2; attempt += 1) {
-        await page.keyboard.press('Meta+,')
+        await pressMod(page, ',')
         if (await dialog.isVisible({ timeout: 2_000 }).catch(() => false)) break
         await clickSettings(page)
         if (await dialog.isVisible({ timeout: 1_000 }).catch(() => false)) break
@@ -229,7 +229,7 @@ test.describe('Web panels', () => {
     const titleEl = mainWindow.locator('h1, [data-testid="task-title"]').first()
     if (await titleEl.isVisible().catch(() => false)) await titleEl.click()
 
-    await mainWindow.keyboard.press('Meta+l')
+    await pressMod(mainWindow, 'l')
     if (
       !(await mainWindow
         .locator('[data-panel-id^="web:"]:visible')
@@ -237,7 +237,7 @@ test.describe('Web panels', () => {
         .isVisible()
         .catch(() => false))
     ) {
-      await mainWindow.keyboard.press('Meta+Shift+l')
+      await pressMod(mainWindow, 'Shift+l')
     }
 
     await expect(mainWindow.locator('[data-panel-id^="web:"]:visible').first()).toBeVisible({
@@ -250,9 +250,9 @@ test.describe('Web panels', () => {
     const titleEl = mainWindow.locator('h1, [data-testid="task-title"]').first()
     if (await titleEl.isVisible().catch(() => false)) await titleEl.click()
 
-    await mainWindow.keyboard.press('Meta+l')
+    await pressMod(mainWindow, 'l')
     if ((await mainWindow.locator('[data-panel-id^="web:"]:visible').count()) > 0) {
-      await mainWindow.keyboard.press('Meta+Shift+l')
+      await pressMod(mainWindow, 'Shift+l')
     }
 
     await expect(mainWindow.locator('[data-panel-id^="web:"]:visible')).toHaveCount(0, {
@@ -377,7 +377,7 @@ test.describe('Web panels', () => {
 
     await closePanelsTab(mainWindow)
 
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     await expect(mainWindow.locator('[data-panel-id="editor"]:visible')).toHaveCount(0, {
       timeout: 3_000
     })

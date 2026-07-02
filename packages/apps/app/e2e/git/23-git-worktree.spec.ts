@@ -6,7 +6,8 @@ import {
   clickProject,
   resetApp,
   createIsolatedGitRepo,
-  openTaskById
+  openTaskById,
+  pressMod
 } from '../fixtures/electron'
 import { execSync } from 'child_process'
 import { existsSync } from 'fs'
@@ -103,7 +104,7 @@ test.describe('Git worktree operations', () => {
     await activateWorktreeTask(mainWindow)
 
     // Toggle git panel on (general tab — shows branch/worktree info)
-    await mainWindow.keyboard.press('Meta+g')
+    await pressMod(mainWindow, 'g')
     await expect(mainWindow.getByTestId('task-git-panel').last()).toBeVisible()
   })
 

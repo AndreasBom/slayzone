@@ -1,5 +1,5 @@
 import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 
 test.describe('Create task dialog & metadata editing', () => {
   let projectAbbrev: string
@@ -22,7 +22,7 @@ test.describe('Create task dialog & metadata editing', () => {
   })
 
   test('Cmd+N opens create task dialog', async ({ mainWindow }) => {
-    await mainWindow.keyboard.press('Meta+n')
+    await pressMod(mainWindow, 'n')
     await expect(mainWindow.getByText('Create Task')).toBeVisible({ timeout: 3_000 })
   })
 

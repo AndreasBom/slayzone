@@ -1,4 +1,4 @@
-import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
+import { test, expect, seed, goHome, clickProject, resetApp, pressMod } from '../fixtures/electron'
 import { TEST_PROJECT_PATH } from '../fixtures/electron'
 
 // QUARANTINED 2026-05-16: WebPanelView post-Meta+o doesn't register a view
@@ -183,7 +183,7 @@ test.describe
 
       const titleEl = mainWindow.locator('h1, [data-testid="task-title"]').first()
       if (await titleEl.isVisible().catch(() => false)) await titleEl.click()
-      await mainWindow.keyboard.press('Meta+o')
+      await pressMod(mainWindow, 'o')
       await expect(mainWindow.locator('button').filter({ hasText: PANEL_NAME }).last()).toBeVisible(
         {
           timeout: 5_000

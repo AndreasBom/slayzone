@@ -1,5 +1,5 @@
 import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 
 /** Get the value of the first visible input on the page */
 async function getVisibleInputValue(page: import('@playwright/test').Page): Promise<string | null> {
@@ -66,7 +66,7 @@ test.describe('Tab management & keyboard shortcuts', () => {
     await goHome(mainWindow)
     await expect(mainWindow.getByText('Tab task A').first()).toBeVisible({ timeout: 5_000 })
 
-    await mainWindow.keyboard.press('Meta+1')
+    await pressMod(mainWindow, '1')
     await expect(
       mainWindow.locator('[data-testid="terminal-mode-trigger"]:visible').first()
     ).toBeVisible({ timeout: 5_000 })
@@ -77,7 +77,7 @@ test.describe('Tab management & keyboard shortcuts', () => {
   })
 
   test('Cmd+2 switches to second task tab', async ({ mainWindow }) => {
-    await mainWindow.keyboard.press('Meta+2')
+    await pressMod(mainWindow, '2')
     await expect(
       mainWindow.locator('[data-testid="terminal-mode-trigger"]:visible').first()
     ).toBeVisible({ timeout: 5_000 })

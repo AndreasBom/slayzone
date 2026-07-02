@@ -5,7 +5,8 @@ import {
   goHome,
   clickProject,
   resetApp,
-  TEST_PROJECT_PATH
+  TEST_PROJECT_PATH,
+  pressMod
 } from '../fixtures/electron'
 import type { Page } from '@playwright/test'
 import fs from 'fs'
@@ -41,7 +42,7 @@ async function openArtifactsPanel(page: Page) {
       .catch(() => false)
   )
     return
-  await page.keyboard.press('Meta+Shift+A')
+  await pressMod(page, 'Shift+A')
   await expect(artifactsPanel(page)).toBeVisible({ timeout: 5_000 })
 }
 
@@ -88,16 +89,16 @@ test.describe('Artifacts panel', () => {
         .isVisible()
         .catch(() => false)
     ) {
-      await mainWindow.keyboard.press('Meta+Shift+A')
+      await pressMod(mainWindow, 'Shift+A')
       await expect(artifactsPanel(mainWindow)).not.toBeVisible({ timeout: 3_000 })
     }
 
     // Toggle on
-    await mainWindow.keyboard.press('Meta+Shift+A')
+    await pressMod(mainWindow, 'Shift+A')
     await expect(artifactsPanel(mainWindow)).toBeVisible({ timeout: 5_000 })
 
     // Toggle off
-    await mainWindow.keyboard.press('Meta+Shift+A')
+    await pressMod(mainWindow, 'Shift+A')
     await expect(artifactsPanel(mainWindow)).not.toBeVisible({ timeout: 3_000 })
   })
 

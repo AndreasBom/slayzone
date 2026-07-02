@@ -1,5 +1,5 @@
 import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import { pressShortcut } from '../fixtures/shortcuts'
 import fs from 'fs'
 import path from 'path'
@@ -55,7 +55,7 @@ test.describe('File editor', () => {
     ).toBeVisible({ timeout: 5_000 })
 
     // Toggle editor panel on via Cmd+E
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     await expect(editorPanel(mainWindow).getByText('Files')).toBeVisible({ timeout: 5_000 })
   })
 
@@ -303,14 +303,14 @@ test.describe('File editor', () => {
     await mainWindow.locator('.cm-editor:visible .cm-content').click()
 
     // Select all and replace
-    await mainWindow.keyboard.press('Meta+a')
+    await pressMod(mainWindow, 'a')
     await mainWindow.keyboard.type('export const hello = "saved"\n')
 
     // Dirty indicator should exist (conditionally rendered)
     await expect(editorTab(mainWindow, 'hello.ts').locator('.rounded-full')).toHaveCount(1)
 
     // Save with Cmd+S (CodeMirror intercepts this)
-    await mainWindow.keyboard.press('Meta+s')
+    await pressMod(mainWindow, 's')
 
     // Dirty indicator should be gone
     await expect(editorTab(mainWindow, 'hello.ts').locator('.rounded-full')).toHaveCount(0)
@@ -338,11 +338,11 @@ test.describe('File editor', () => {
     await mainWindow.waitForTimeout(800)
 
     // Toggle editor panel off
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     await expect(editorPanel(mainWindow)).not.toBeVisible()
 
     // Toggle editor panel back on
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     await expect(editorPanel(mainWindow).getByText('Files')).toBeVisible({ timeout: 5_000 })
 
     // Both tabs should be restored
@@ -359,8 +359,8 @@ test.describe('File editor', () => {
     await mainWindow.waitForTimeout(800)
 
     // Toggle editor off/on
-    await mainWindow.keyboard.press('Meta+e')
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
+    await pressMod(mainWindow, 'e')
     await expect(editorPanel(mainWindow).getByText('Files')).toBeVisible({ timeout: 5_000 })
 
     // hello.ts should still be active (has border class)
@@ -381,14 +381,14 @@ test.describe('File editor', () => {
     await mainWindow.waitForTimeout(800)
 
     // Toggle editor off
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     await expect(editorPanel(mainWindow)).not.toBeVisible()
 
     // Delete the file while editor is closed
     fs.unlinkSync(tempPath)
 
     // Toggle editor back on
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     await expect(editorPanel(mainWindow).getByText('Files')).toBeVisible({ timeout: 5_000 })
 
     // temp-persist.ts should NOT be restored (file doesn't exist)
@@ -411,8 +411,8 @@ test.describe('File editor', () => {
     await mainWindow.waitForTimeout(800)
 
     // Toggle editor off/on
-    await mainWindow.keyboard.press('Meta+e')
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
+    await pressMod(mainWindow, 'e')
 
     // Wait for tabs to restore (proves editor remounted)
     await expect(editorTab(mainWindow, 'hello.ts')).toBeVisible({ timeout: 5_000 })

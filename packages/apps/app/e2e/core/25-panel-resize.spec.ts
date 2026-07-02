@@ -1,5 +1,5 @@
 import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import { pressShortcut } from '../fixtures/shortcuts'
 
 test.describe('Panel resize', () => {
@@ -117,7 +117,7 @@ test.describe('Panel resize', () => {
     const handlesBefore = await resizeHandles(mainWindow).count()
 
     // Toggle browser on → adds terminal|browser handle
-    await mainWindow.keyboard.press('Meta+b')
+    await pressMod(mainWindow, 'b')
 
     await expect
       .poll(async () => {
@@ -128,7 +128,7 @@ test.describe('Panel resize', () => {
     // Toggle browser off to restore state
     // Focus URL input first to avoid webview stealing keystroke
     await mainWindow.locator('input[placeholder="Enter URL..."]:visible').first().focus()
-    await mainWindow.keyboard.press('Meta+b')
+    await pressMod(mainWindow, 'b')
     await expect(mainWindow.locator('input[placeholder="Enter URL..."]:visible')).toHaveCount(0)
   })
 })

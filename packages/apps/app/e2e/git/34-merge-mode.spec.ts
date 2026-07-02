@@ -6,7 +6,8 @@ import {
   clickProject,
   resetApp,
   createIsolatedGitRepo,
-  openTaskByTitle
+  openTaskByTitle,
+  pressMod
 } from '../fixtures/electron'
 import { execSync } from 'child_process'
 import { writeFileSync, mkdirSync } from 'fs'
@@ -31,7 +32,7 @@ async function ensureGitPanelVisible(page: import('@playwright/test').Page) {
       .locator('#root')
       .click({ position: { x: 16, y: 16 } })
       .catch(() => {})
-    await page.keyboard.press('Meta+g')
+    await pressMod(page, 'g')
   }
   await expect(target).toBeVisible({ timeout: 5_000 })
 }
@@ -446,7 +447,7 @@ test.describe('Accept Theirs resolution', () => {
     await s.refreshData()
 
     await openTaskViaSearch(mainWindow, 'MM theirs task')
-    await mainWindow.keyboard.press('Meta+g')
+    await pressMod(mainWindow, 'g')
     await expect(mainWindow.getByTestId('task-git-panel').last()).toBeVisible({ timeout: 5_000 })
   })
 
@@ -504,7 +505,7 @@ test.describe('Abort merge', () => {
     await openTaskViaSearch(mainWindow, 'MM abort task')
 
     // Toggle git panel on (general tab — shows merge controls)
-    await mainWindow.keyboard.press('Meta+g')
+    await pressMod(mainWindow, 'g')
     await expect(mainWindow.getByTestId('task-git-panel').last()).toBeVisible({ timeout: 5_000 })
 
     git('git merge --no-commit --no-ff test-branch || true')

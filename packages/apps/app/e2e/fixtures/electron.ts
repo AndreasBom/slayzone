@@ -127,6 +127,18 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+/**
+ * Press the platform's "mod" modifier (Cmd on macOS, Ctrl elsewhere) plus a key
+ * suffix. Playwright sends a literal Meta (Super) key on Windows/Linux, which the
+ * app's accelerator matcher (packages/shared/shortcuts/src/accelerator.ts) rejects
+ * for non-mac platforms — so specs must use this instead of hardcoding `Meta+X`.
+ * `keySuffix` is everything after the modifier, e.g. 'g' or 'Shift+l'.
+ */
+export async function pressMod(target: Page, keySuffix: string): Promise<void> {
+  const mod = process.platform === 'darwin' ? 'Meta' : 'Control'
+  await target.keyboard.press(`${mod}+${keySuffix}`)
+}
+
 function writeJson(filePath: string, payload: unknown): void {
   fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf8')
 }
@@ -701,7 +713,7 @@ export async function clickSettings(page: Page) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await page.bringToFront().catch(() => {})
 
-    await page.keyboard.press('Meta+,').catch(() => {})
+    await pressMod(page, ',').catch(() => {})
     if (await dialog.isVisible({ timeout: 500 }).catch(() => false)) return
 
     const sidebarSettingsButton = page

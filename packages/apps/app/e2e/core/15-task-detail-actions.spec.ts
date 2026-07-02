@@ -1,5 +1,5 @@
 import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 
 test.describe('Task detail actions', () => {
   let projectAbbrev: string
@@ -140,7 +140,7 @@ test.describe('Task detail actions', () => {
       mainWindow.locator('[data-testid="terminal-mode-trigger"]:visible').first()
     ).toBeVisible()
 
-    await mainWindow.keyboard.press('Meta+Shift+d')
+    await pressMod(mainWindow, 'Shift+d')
 
     await expect(mainWindow.getByText('Mark as complete and close tab?')).toBeVisible({
       timeout: 3_000

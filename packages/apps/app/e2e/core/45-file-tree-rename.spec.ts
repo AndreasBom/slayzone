@@ -1,5 +1,5 @@
 import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import fs from 'fs'
 import path from 'path'
 
@@ -47,7 +47,7 @@ test.describe('File tree rename', () => {
       mainWindow.locator('[data-testid="terminal-mode-trigger"]:visible').first()
     ).toBeVisible({ timeout: 5_000 })
 
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     await expect(editorPanel(mainWindow).getByText('Files')).toBeVisible({ timeout: 5_000 })
   })
 

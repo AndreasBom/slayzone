@@ -3,7 +3,7 @@
  * Merged from: 31-buffer-restore, 32-state-transitions, 34-mode-switch-teardown,
  *              35-tab-rename-persistence, 37-clear-buffer, 55-trailing-output
  */
-import { test, expect, seed, clickProject, goHome, resetApp } from '../fixtures/electron'
+import { test, expect, seed, clickProject, goHome, resetApp, pressMod } from '../fixtures/electron'
 import { TEST_PROJECT_PATH } from '../fixtures/electron'
 import {
   getMainSessionId,
@@ -388,7 +388,7 @@ test.describe('Terminal restart shortcut', () => {
       target?.focus()
     })
 
-    await mainWindow.keyboard.press('Meta+Alt+r')
+    await pressMod(mainWindow, 'Alt+r')
 
     // PTY should respawn — wait for a fresh session
     await waitForPtySession(mainWindow, sessionId)

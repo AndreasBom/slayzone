@@ -5,7 +5,8 @@ import {
   goHome,
   clickProject,
   resetApp,
-  TEST_PROJECT_PATH
+  TEST_PROJECT_PATH,
+  pressMod
 } from '../fixtures/electron'
 import {
   testInvoke,
@@ -315,7 +316,7 @@ test.describe('Browser panel', () => {
     await focusForAppShortcut(mainWindow)
     await expect(urlInput(mainWindow)).not.toBeFocused()
 
-    await mainWindow.keyboard.press('Meta+l')
+    await pressMod(mainWindow, 'l')
     await expect(urlInput(mainWindow)).toBeFocused()
   })
 
@@ -323,7 +324,7 @@ test.describe('Browser panel', () => {
     await ensureBrowserPanelVisible(mainWindow)
     await focusForAppShortcut(mainWindow)
     await mainWindow.waitForTimeout(150)
-    await mainWindow.keyboard.press('Meta+b')
+    await pressMod(mainWindow, 'b')
     await expect(urlInput(mainWindow)).not.toBeVisible()
   })
 
@@ -367,7 +368,7 @@ test.describe('Browser panel', () => {
     // Cmd+T from anywhere → new tab + URL bar focused
     await focusForAppShortcut(mainWindow)
     const countBefore = await tabEntries(mainWindow).count()
-    await mainWindow.keyboard.press('Meta+t')
+    await pressMod(mainWindow, 't')
     await expect(tabEntries(mainWindow)).toHaveCount(countBefore + 1)
     await expect(urlInput(mainWindow)).toBeFocused()
 
@@ -379,7 +380,7 @@ test.describe('Browser panel', () => {
   test('Cmd+T does nothing when browser panel is closed', async ({ mainWindow }) => {
     await ensureBrowserPanelHidden(mainWindow)
     await focusForAppShortcut(mainWindow)
-    await mainWindow.keyboard.press('Meta+t')
+    await pressMod(mainWindow, 't')
     // Panel still hidden, no tab UI visible
     await expect(urlInput(mainWindow)).not.toBeVisible()
   })

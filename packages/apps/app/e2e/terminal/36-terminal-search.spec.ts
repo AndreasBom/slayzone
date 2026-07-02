@@ -1,5 +1,5 @@
 import { test, expect, seed, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import {
   getMainSessionId,
   openTaskTerminal,
@@ -71,7 +71,7 @@ test.describe('Terminal search', () => {
 
     // Focus xterm then open search
     await focusTerminal(mainWindow)
-    await mainWindow.keyboard.press('Meta+f')
+    await pressMod(mainWindow, 'f')
 
     const searchInput = mainWindow.getByPlaceholder('Find...')
     await expect(searchInput).toBeVisible()
@@ -89,7 +89,7 @@ test.describe('Terminal search', () => {
 
   test('Escape closes search bar', async ({ mainWindow }) => {
     await focusTerminal(mainWindow)
-    await mainWindow.keyboard.press('Meta+f')
+    await pressMod(mainWindow, 'f')
 
     const searchInput = mainWindow.getByPlaceholder('Find...')
     await expect(searchInput).toBeVisible()
@@ -100,7 +100,7 @@ test.describe('Terminal search', () => {
 
   test('search with no matches shows 0/0', async ({ mainWindow }) => {
     await focusTerminal(mainWindow)
-    await mainWindow.keyboard.press('Meta+f')
+    await pressMod(mainWindow, 'f')
 
     const searchInput = mainWindow.getByPlaceholder('Find...')
     await expect(searchInput).toBeVisible()
@@ -121,7 +121,7 @@ test.describe('Terminal search', () => {
     await waitForBufferContains(mainWindow, sessionId, marker)
 
     await focusTerminal(mainWindow)
-    await mainWindow.keyboard.press('Meta+f')
+    await pressMod(mainWindow, 'f')
 
     const searchInput = mainWindow.getByPlaceholder('Find...')
     await expect(searchInput).toBeVisible()
@@ -153,7 +153,7 @@ test.describe('Terminal search', () => {
     await waitForBufferContains(mainWindow, sessionId, lower)
 
     await focusTerminal(mainWindow)
-    await mainWindow.keyboard.press('Meta+f')
+    await pressMod(mainWindow, 'f')
 
     const searchInput = mainWindow.getByPlaceholder('Find...')
     await expect(searchInput).toBeVisible()

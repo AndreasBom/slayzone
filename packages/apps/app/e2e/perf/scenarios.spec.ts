@@ -5,7 +5,8 @@ import {
   resetApp,
   goHome,
   clickProject,
-  TEST_PROJECT_PATH
+  TEST_PROJECT_PATH,
+  pressMod
 } from '../fixtures/electron'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -218,7 +219,7 @@ test.describe
           }, title)
 
           // Submit via Cmd+Enter (most dialogs honor this) or Enter
-          await page.keyboard.press('Meta+Enter').catch(() => {})
+          await pressMod(page, 'Enter').catch(() => {})
 
           // Wait for the new task to land in DB
           await page

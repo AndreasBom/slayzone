@@ -1,4 +1,4 @@
-import { test, expect, seed, resetApp, TEST_PROJECT_PATH } from '../fixtures/electron'
+import { test, expect, seed, resetApp, TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import {
   testInvoke,
   ensureBrowserPanelVisible,
@@ -62,7 +62,7 @@ test.describe('Browser view z-ordering (NativeViewLayer)', () => {
     if (await createBtn.isVisible().catch(() => false)) {
       await createBtn.click()
     } else {
-      await mainWindow.keyboard.press('Meta+n')
+      await pressMod(mainWindow, 'n')
     }
 
     const overlay = mainWindow.locator('[data-slot="dialog-overlay"]')

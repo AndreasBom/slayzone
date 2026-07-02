@@ -1,5 +1,5 @@
 import { test, expect, seed, goHome, clickProject, resetApp } from '../fixtures/electron'
-import { TEST_PROJECT_PATH } from '../fixtures/electron'
+import { TEST_PROJECT_PATH, pressMod } from '../fixtures/electron'
 import { pressShortcut } from '../fixtures/shortcuts'
 import type { Page } from '@playwright/test'
 import fs from 'fs'
@@ -192,7 +192,7 @@ test.describe('Cmd+W / Cmd+Shift+W context-sensitive close', () => {
     await clickProject(mainWindow, projectAbbrev)
     await openTaskViaSearch(mainWindow, 'CmdW task')
     // Open editor panel
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     const editorPanel = mainWindow
       .locator('[data-panel-id="editor"]:visible')
       .filter({ hasText: 'Files' })
@@ -237,7 +237,7 @@ test.describe('Cmd+W / Cmd+Shift+W context-sensitive close', () => {
     await clickProject(mainWindow, projectAbbrev)
     await openTaskViaSearch(mainWindow, 'CmdW task')
     // Open editor panel
-    await mainWindow.keyboard.press('Meta+e')
+    await pressMod(mainWindow, 'e')
     const editorPanel = mainWindow
       .locator('[data-panel-id="editor"]:visible')
       .filter({ hasText: 'Files' })
@@ -277,7 +277,7 @@ test.describe('Cmd+W / Cmd+Shift+W context-sensitive close', () => {
         .locator('#root')
         .click({ position: { x: 12, y: 12 } })
         .catch(() => {})
-      await mainWindow.keyboard.press('Meta+b')
+      await pressMod(mainWindow, 'b')
       await expect(urlInput(mainWindow)).toBeVisible({ timeout: 5_000 })
     }
 

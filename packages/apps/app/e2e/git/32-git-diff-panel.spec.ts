@@ -4,7 +4,8 @@ import {
   seed,
   resetApp,
   createIsolatedGitRepo,
-  openTaskById
+  openTaskById,
+  pressMod
 } from '../fixtures/electron'
 import { execSync } from 'child_process'
 import { writeFileSync } from 'fs'
@@ -53,7 +54,7 @@ test.describe('Git diff panel', () => {
     await openTaskById(mainWindow, t.id)
 
     // Open git panel (general tab) then switch to changes tab
-    await mainWindow.keyboard.press('Meta+g')
+    await pressMod(mainWindow, 'g')
     await expect(mainWindow.getByTestId('task-git-panel')).toBeVisible({ timeout: 5_000 })
     // Click the "Diff" tab to switch to changes view
     await mainWindow
