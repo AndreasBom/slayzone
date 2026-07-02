@@ -26,6 +26,14 @@ export function ServerSettingsTab() {
   const [probe, setProbe] = useState<ProbeState>({ kind: 'idle' })
   const [saving, setSaving] = useState(false)
 
+  // SSH provisioning: start @slayzone/server on a remote host over SSH+tmux and
+  // open a loopback tunnel to it. On success the returned local ws URL is dropped
+  // into the Server URL field, ready to Save & relaunch through the normal path.
+  const [sshTarget, setSshTarget] = useState('')
+  const [sshRepoDir, setSshRepoDir] = useState('')
+  const [sshPort, setSshPort] = useState('4400')
+  const [provisioning, setProvisioning] = useState(false)
+
   useEffect(() => {
     void electronBootstrap.getServerUrl().then((server) => {
       setMode(server.mode)
@@ -68,6 +76,38 @@ export function ServerSettingsTab() {
       toast.error(`Failed to save: ${msg}`)
     } finally {
       setSaving(false)
+    }
+  }
+
+  const provisionViaSsh = async (): Promise<void> => {
+    const target = sshTarget.trim()
+    const remoteRepoDir = sshRepoDir.trim()
+    const remotePort = Number(sshPort.trim())
+    if (!target || !remoteRepoDir || !Number.isInteger(remotePort) || remotePort <= 0) {
+      toast.error('SSH target, repo dir and a valid port are required')
+      return
+    }
+    setProvisioning(true)
+    setProbe({ kind: 'idle' })
+    try {
+      const { localUrl } = await electronBootstrap.connectRemoteProject({
+        // App-wide remote (not per-project): a stable session id keyed on the
+        // target host so a dropped connection reattaches instead of duplicating.
+        projectId: target.replace(/[^A-Za-z0-9_-]/g, '-'),
+        target,
+        remoteRepoDir,
+        remotePort,
+        startCmd: 'node packages/apps/server/dist/bin.cjs'
+      })
+      setUrl(localUrl)
+      setProbe({ kind: 'ok', normalizedUrl: localUrl })
+      toast.success('Remote provisioned — Save & relaunch to connect')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      setProbe({ kind: 'fail', reason: msg })
+      toast.error(`SSH provision failed: ${msg}`)
+    } finally {
+      setProvisioning(false)
     }
   }
 
@@ -118,6 +158,50 @@ export function ServerSettingsTab() {
           </label>
         </div>
       </div>
+
+      {mode === 'remote' && (
+        <div className="space-y-3">
+          <Label className="text-base font-semibold">Provision via SSH</Label>
+          <div className="text-muted-foreground text-xs">
+            Start <code>@slayzone/server</code> on a remote host over SSH (in tmux) and open a
+            loopback tunnel to it. Fills the Server URL below on success.
+          </div>
+          <div className="flex flex-col gap-2">
+            <Input
+              value={sshTarget}
+              onChange={(e) => setSshTarget(e.target.value)}
+              placeholder="SSH target — user@host"
+              className="max-w-lg font-mono"
+              data-testid="ssh-target"
+            />
+            <Input
+              value={sshRepoDir}
+              onChange={(e) => setSshRepoDir(e.target.value)}
+              placeholder="Remote repo dir — /home/me/slayzone"
+              className="max-w-lg font-mono"
+              data-testid="ssh-repo-dir"
+            />
+            <Input
+              value={sshPort}
+              onChange={(e) => setSshPort(e.target.value)}
+              placeholder="Remote server port — 4400"
+              className="max-w-[12rem] font-mono"
+              data-testid="ssh-port"
+            />
+            <Button
+              variant="outline"
+              className="max-w-fit"
+              disabled={provisioning || !sshTarget.trim() || !sshRepoDir.trim()}
+              onClick={() => {
+                void provisionViaSsh()
+              }}
+              data-testid="ssh-provision-button"
+            >
+              {provisioning ? 'Provisioning…' : 'Provision via SSH'}
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-3">
         <Label className="text-base font-semibold">Server URL</Label>

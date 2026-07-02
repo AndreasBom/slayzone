@@ -16,6 +16,15 @@ export const electronBootstrap = {
   setBootSettings: (payload: { server_mode?: 'local' | 'remote'; remote_server_url?: string }) =>
     api().app.setBootSettings(payload),
   probeServerHealth: (url: string) => api().app.probeServerHealth(url),
+  // Provision a remote @slayzone/server over SSH+tmux and open a local tunnel to
+  // it; returns the loopback ws URL to feed into setBootSettings (remote mode).
+  connectRemoteProject: (opts: {
+    projectId: string
+    target: string
+    remoteRepoDir: string
+    remotePort: number
+    startCmd: string
+  }) => api().app.connectRemoteProject(opts),
   relaunch: () => api().app.relaunch(),
   // Boot instrumentation is pure timing telemetry — optional outside Electron
   // (e.g. the Chromium-fork window.api shim need not implement it). Optional-
