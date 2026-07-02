@@ -148,8 +148,10 @@ test.describe('Archive diff prompt on dirty worktree', () => {
     await archiveBtn.scrollIntoViewIfNeeded()
     await archiveBtn.click()
 
-    // Plain "Archive Task" confirmation AlertDialog appears first.
-    const archiveAlertDialog = mainWindow.getByRole('dialog').filter({ hasText: 'Archive Task' }).last()
+    // Plain "Archive Task" confirmation AlertDialog appears first. Radix's
+    // AlertDialog.Content renders role="alertdialog" (WAI-ARIA alertdialog pattern),
+    // not role="dialog" — getByRole('dialog') never matches it.
+    const archiveAlertDialog = mainWindow.getByRole('alertdialog').filter({ hasText: 'Archive Task' }).last()
     await expect(archiveAlertDialog).toBeVisible({ timeout: 3_000 })
     await archiveAlertDialog.getByRole('button', { name: /^Archive$/ }).click()
 
