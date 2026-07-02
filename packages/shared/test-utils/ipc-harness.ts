@@ -265,6 +265,11 @@ export function expect(actual: unknown) {
         )
     },
     toContain(item: unknown) {
+      if (typeof actual === 'string' && typeof item === 'string') {
+        if (!actual.includes(item))
+          throw new Error(`Expected string to contain ${JSON.stringify(item)}`)
+        return
+      }
       if (!Array.isArray(actual) || !actual.includes(item))
         throw new Error(`Expected array to contain ${JSON.stringify(item)}`)
     },
